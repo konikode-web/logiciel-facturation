@@ -1,12 +1,19 @@
 
 import streamlit as st
 
-st.set_page_config(page_title="Mon logiciel de facturation")
+# Configuration de la page
+st.set_page_config(
+    page_title="Mon logiciel de facturation",
+    page_icon="🧾"
+)
 
+# Titre
 st.title("🧾 Mon logiciel de facturation")
 st.write("Calcul automatique des factures d'achat et de vente")
 
 # 1. Informations de la facture
+st.subheader("Informations de la facture")
+
 type_facture = st.selectbox(
     "Type de facture",
     ["Achat", "Vente"]
@@ -15,47 +22,73 @@ type_facture = st.selectbox(
 montant_ht = st.number_input(
     "Montant HT initial (€)",
     min_value=0.0,
-    value=2000.0
+    value=2000.0,
+    step=100.0
 )
 
-# 2. Réductions commerciales
-st.subheader("Réductions commerciales")
+# 2. Réduction commerciale
+st.subheader("Réduction commerciale")
 
 reduction_commerciale = st.number_input(
-    "Réduction commerciale (rabais, remise ou ristourne) (%)",
+    "Rabais, remise ou ristourne (%)",
     min_value=0.0,
     max_value=100.0,
-    value=0.0
+    value=0.0,
+    step=0.5
 )
 
 # 3. Escompte et TVA
 st.subheader("Escompte et TVA")
 
-escompte = st.number_input("Escompte (%)", min_value=0.0, value=0.0)
-taux_tva = st.number_input("Taux de TVA (%)", min_value=0.0, value=17.0)
+escompte = st.number_input(
+    "Escompte (%)",
+    min_value=0.0,
+    max_value=100.0,
+    value=0.0,
+    step=0.5
+)
 
-# 4. Calculs
+taux_tva = st.number_input(
+    "Taux de TVA (%)",
+    min_value=0.0,
+    value=17.0,
+    step=1.0
+)
+
+# 4. Calcul de la facture
 if st.button("Calculer la facture"):
 
-  net_commercial = montant_ht * (1 - reduction_commerciale / 100)
+    # Calcul de la réduction commerciale
+    montant_reduction = montant_ht * reduction_commerciale / 100
 
+    net_commercial = montant_ht - montant_reduction
+
+    # Calcul de l'escompte
     montant_escompte = net_commercial * escompte / 100
+
     net_financier = net_commercial - montant_escompte
 
+    # Calcul de la TVA
     montant_tva = net_financier * taux_tva / 100
+
+    # Total à payer
     total_facture = net_financier + montant_tva
 
     # 5. Affichage des résultats
     st.subheader("Résultat de la facture")
 
-    st.write("Net commercial :", round(net_commercial, 2), "€")
-    st.write("Montant de l'escompte :", round(montant_escompte, 2), "€")
-    st.write("Net après escompte :", round(net_financier, 2), "€")
-    st.write("Montant TVA :", round(montant_tva, 2), "€")
+    st.write("Type de facture :", type_facture)
+    st.write("Montant HT initial :", f"{montant_ht:.2f} €")
+    st.write("Montant de la réduction :", f"{montant_reduction:.2f} €")
+    st.write("Net commercial :", f"{net_commercial:.2f} €")
+    st.write("Montant de l'escompte :", f"{montant_escompte:.2f} €")
+    st.write("Net après escompte :", f"{net_financier:.2f} €")
+    st.write("Montant de la TVA :", f"{montant_tva:.2f} €")
 
-    st.success(f"Total de la facture : {total_facture:.2f} €")
+    st.success(f"Net à payer : {total_facture:.2f} €")
 
+    # 6. Information comptable
     if type_facture == "Achat":
-        st.info("Escompte obtenu sur achat")
+        st.info("Facture d'achat : escompte obtenu")
     else:
-        st.info("Escompte accordé sur vente")
+        st.info("Facture de vente : escompte accordé")
